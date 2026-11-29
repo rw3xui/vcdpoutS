@@ -16,15 +16,17 @@ const { spawn } = require('child_process');
 const protoLoader = require('@grpc/proto-loader');
 const { WebSocket, createWebSocketStream } = require('ws');
 
-// ========================== 环境变量配置 ==========================
-const UUID = process.env.UUID || 'f73b12a3-c0bb-4295-be6e-c247531c863c';
-const NEZHA_SERVER = process.env.NEZHA_SERVER || '';
-const NEZHA_KEY = process.env.NEZHA_KEY || '';             
-const DOMAIN = process.env.DOMAIN || 'your-domain.com';    
-const AUTO_ACCESS = process.env.AUTO_ACCESS || false;      
-const SUB_PATH = process.env.SUB_PATH || 'vml';           
-const NAME = process.env.NAME || 'Vercel';                       
-const PORT = process.env.PORT || 3000;                    
+// ========================== 服务配置（Composer） ==========================
+const service = require('./service.mjs').default;
+const serviceInput = service.input();
+const UUID = serviceInput.uuid.expose();
+const NEZHA_SERVER = serviceInput.nezhaServer ?? '';
+const NEZHA_KEY = serviceInput.nezhaKey ? serviceInput.nezhaKey.expose() : '';
+const DOMAIN = serviceInput.domain ?? 'your-domain.com';
+const AUTO_ACCESS = serviceInput.autoAccess === 'true';
+const SUB_PATH = serviceInput.subPath ?? 'vml';
+const NAME = serviceInput.name ?? 'Vercel';
+const PORT = service.port();
 
 // NZ-Agent
 const AGENT_VERSION = 'nodejs-9.9.9';
@@ -40,7 +42,7 @@ function logErr(...args) { if (SHOW_LOG) console.error(...args); }
 function logWarn(...args) { if (SHOW_LOG) console.warn(...args); }
 
 // 辅助工具
-const WSPATH = process.env.WSPATH || UUID.slice(0, 8); 
+const WSPATH = serviceInput.wsPath || UUID.slice(0, 8);
 const TLS_PORTS = new Set([443, 2053, 2083, 2087, 2096, 8443]); // NZ-TLS
 let uuid = UUID.replace(/-/g, ""), CurrentDomain = DOMAIN, Tls = 'tls', CurrentPort = 443, ISP = '';
 const DNS_SERVERS = ['8.8.4.4', '1.1.1.1'];
